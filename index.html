@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltSplit • Voltage divider</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f4;color:#142f38;font:16px system-ui}
+main{width:min(94%,460px);margin:6vh auto;padding:6px 22px 24px;background:white;border-radius:20px;box-shadow:0 15px 60px #1232}
+h1{font-size:26px;letter-spacing:-1px}
+small{color:#00786b;font-weight:bold;letter-spacing:2px}
+section{padding:20px;background:#113640;color:#adf6df;border-radius:14px}
+output{display:block;font:bold 32px monospace;margin:8px 0;color:white}
+div{height:8px;background:#50727b;border-radius:5px;margin:16px 0}
+i{display:block;background:#66e6bc;height:100%;border-radius:5px}
+label{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+input,button{font:inherit;padding:10px;border-radius:9px;border:1px solid #c4d4d7}
+input{width:43%;text-align:right}
+button{background:#edf7f4;color:#036355;cursor:pointer}
+p{font-size:14px;color:#48616b}
+</style>
+<main>
+<h1><small>VOLTSPLIT</small><br>Voltage divider</h1>
+<form>
+<section aria-live="polite">Output across R₂
+<output id="voltage"></output>
+<div><i></i></div>
+<span></span>
+</section>
+<label>Input (V)<input type="number" required step="any" min="0" value="12"></label>
+<label>R₁ · upper (kΩ)<input type="number" required step="any" min="0" value="10"></label>
+<label>R₂ · lower (kΩ)<input type="number" required step="any" min="0" value="5"></label>
+<p>Vout = Vin × R₂ / (R₁ + R₂)<br>Ideal DC circuit with no external load.</p>
+<button type="reset">Reset example</button>
+</form>
+</main>
+<script>
+const form = document.querySelector('form');
+function update() {
+  const [v,a,b] = Array.from(form.querySelectorAll('input'), el => el.valueAsNumber);
+  const ratio = b/(a+b);
+  const current = v/(a+b);
+  const valid = v>=0 && a>0 && b>0 && Number.isFinite(a+b) && Number.isFinite(current);
+  const format = n => Number(n.toPrecision(5));
+  form.querySelector('output').value = valid ? format(v*ratio)+' V' : '—';
+  form.querySelector('i').style.width = valid ? ratio*100+'%' : '0%';
+  form.querySelector('span').textContent = valid
+    ? format(ratio*100)+'% of input · '+format(current)+' mA'
+    : 'Enter a nonnegative voltage and two positive resistances.';
+}
+form.oninput = update;
+form.onreset = () => setTimeout(update,0);
+form.onsubmit = event => event.preventDefault();
+update();
+</script>
+</html>
